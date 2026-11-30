@@ -32,4 +32,10 @@ ignore = [
     # own, in the unit's state directory: whoever can write there has
     # the unit, and no caller names a file to open.
     "RUSTSEC-2026-0459",
+    # curve25519-dalek 4.1.3: a wrong result from its code for AVX-512
+    # processors, which at this version is built in by a nightly
+    # compiler alone. The usher is built by the stable compiler that
+    # rust-toolchain.toml names, on every machine and in every release,
+    # so that code is in none of its programs.
+    "RUSTSEC-2026-0620",
 ]

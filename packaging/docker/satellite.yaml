@@ -37,21 +37,23 @@ services:
     environment:
       STATION_UNIT: ${USHER_UNIT:?name the unit, as USHER_UNIT=https://192.0.2.10:8443}
       STATION_UNIT_AUTHORITY: /etc/usher/unit-ca.crt
+      STATION_STATE: /var/lib/satellite
       STATION_NAMES: ${STATION_NAMES:-localhost}
       # STATION_CERTIFICATE: /etc/usher/site.crt
       # STATION_KEY: /etc/usher/site.key
-    # Ports 80 and 443 for the account the image runs as, in the
-    # container's own network and nowhere else.
-    sysctls:
-      - net.ipv4.ip_unprivileged_port_start=0
+    # Ports 80 and 443 on every kernel, old ones included: root, with
+    # the one capability to bind them and none other.
+    user: "0:0"
     read_only: true
     cap_drop:
       - ALL
+    cap_add:
+      - NET_BIND_SERVICE
     security_opt:
       - no-new-privileges:true
     volumes:
       # What it keeps: its secret, and the certificate it makes itself.
-      - kept:/var/lib/evo
+      - satellite:/var/lib/satellite
       - ./unit-ca.crt:/etc/usher/unit-ca.crt:ro
       # - ./site.crt:/etc/usher/site.crt:ro
       # - ./site.key:/etc/usher/site.key:ro
@@ -76,4 +78,4 @@ networks:
     external: true
 
 volumes:
-  kept:
+  satellite:

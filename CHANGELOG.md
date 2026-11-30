@@ -2,6 +2,12 @@
 
 All notable changes to unifi-evo-usher are recorded here. The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.3.30] - 2026-11-30
+
+- A satellite as a service takes ports 80 and 443 on every kernel. `packaging/docker/satellite.yaml` asked the kernel to let the image's account take them, a setting a kernel older than 4.11 does not have, a Synology's DSM 7.4 among them, where the satellite did not start. It runs as root with the one capability to take those ports and no other, on a root it cannot write to, and keeps its secret and its certificate in a volume of its own at `/var/lib/satellite`. A satellite set up from the file of 0.3.29 is set up anew from this one and adopted again
+- The proof of the satellite, `scripts/prove-proxy.sh satellite`, runs it under the rule of such a kernel: no account but root takes a port below 1024
+- An advisory against a library that evo-core builds on, RUSTSEC-2026-0620 in curve25519-dalek, is recorded in `.cargo/audit.toml` with why none of the usher's programs holds the code it is about: that code is built in by a nightly compiler alone, and the usher is built by the stable one that `rust-toolchain.toml` names
+
 ## [0.3.29] - 2026-11-27
 
 - A satellite runs as a service, on an address of its own, where a site has no screen of its own for it: `packaging/docker/satellite.yaml`, the usher's own image run as `evo-usher-station satellite`, on ports 80 and 443 of a macvlan address. It is adopted once, by the code it shows in its log and on its page, and every browser that opens its address is then that satellite, with nothing given to the browser that lets anyone in. It passes on to the unit the satellite's screen and nothing else, and asks the unit over HTTPS, believing it by the unit's own authority. On HTTPS it shows the site's certificate from files, or one it makes itself. Two satellites are two projects of the file

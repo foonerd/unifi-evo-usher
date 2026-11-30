@@ -1380,13 +1380,17 @@ prove_satellite() {
   docker network rm "$lan" > /dev/null 2>&1 || true
   docker network create --subnet 172.31.250.0/24 "$lan" > /dev/null || fail "the network is not made"
   docker network connect --ip 172.31.250.10 "$lan" "$project" || fail "the unit does not join the network"
+  # The floor of the ports an account may take stands at 1024, as on a
+  # kernel that has no such setting (Synology's DSM): the satellite takes
+  # 80 and 443 by its one capability, not by a setting of the kernel.
+  printf 'services:\n  satellite:\n    sysctls:\n      - net.ipv4.ip_unprivileged_port_start=1024\n' > "$dir/old-kernel.yaml"
   SATELLITE_NAME="$beside" SATELLITE_ADDRESS=172.31.250.11 SATELLITE_NETWORK="$lan" \
     USHER_UNIT=https://172.31.250.10:8443 STATION_NAMES=satellite.example \
-    docker compose -p "$beside" --project-directory "$dir" -f packaging/docker/satellite.yaml \
+    docker compose -p "$beside" --project-directory "$dir" -f packaging/docker/satellite.yaml -f "$dir/old-kernel.yaml" \
     up -d --wait --wait-timeout 60 > "$dir/satellite-up.log" 2>&1 \
     || { cat "$dir/satellite-up.log" >&2; docker logs "$beside" >&2 2>&1 || true; fail "the satellite does not come up, or does not say that it is healthy"; }
-  [ "$(docker inspect -f '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}}' "$beside")" = "10001:10001 true" ] \
-    || fail "the satellite runs as $(docker inspect -f '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}}' "$beside")"
+  [ "$(docker inspect -f '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.HostConfig.CapAdd}}' "$beside")" = "0:0 true [ALL] [CAP_NET_BIND_SERVICE]" ] \
+    || fail "the satellite runs as $(docker inspect -f '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} {{.HostConfig.CapAdd}}' "$beside")"
   tries=0
   until docker logs "$beside" 2>&1 | grep -E -o 'with the code [0-9]{6}' > "$dir/code"; do
     tries=$((tries + 1))

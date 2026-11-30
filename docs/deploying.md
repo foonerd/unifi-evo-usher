@@ -391,7 +391,7 @@ Synology's documentation does not say whether DSM's proxy checks the certificate
 
 ### A satellite on an address of its own
 
-Where a site has no screen of its own for a satellite, the satellite runs as a service, and any browser that opens its address is that satellite: `packaging/docker/satellite.yaml`. It is the usher's own image, run as `evo-usher-station satellite`, on an address of its own on the site's network (a macvlan), on ports 80 and 443. Two satellites, as one for guests and one for a front desk, are two projects of the file, each with its name and its address.
+Where a site has no screen of its own for a satellite, the satellite runs as a service, and any browser that opens its address is that satellite: `packaging/docker/satellite.yaml`. It is the usher's own image, run as `evo-usher-station satellite`, on an address of its own on the site's network (a macvlan), on ports 80 and 443. It runs as root with the one capability to take those two ports and no other, on a root it cannot write to: that holds on every kernel, an old one such as a Synology's among them. Two satellites, as one for guests and one for a front desk, are two projects of the file, each with its name and its address.
 
 1. **The network**, once, where the machine has none: a macvlan on the machine's interface to the site's network, with a range of addresses outside the site's DHCP (**run by hand**, over SSH on a Synology, whose Container Manager makes bridge networks only):
 
@@ -416,7 +416,7 @@ On HTTPS it shows a certificate it makes itself for `STATION_NAMES`, which a bro
 
 A machine cannot reach a container on its own macvlan: the satellite and the unit, both on the macvlan, reach each other, and the machine's own pages do not reach either.
 
-**Proven** on every push, as `scripts/prove-proxy.sh satellite`: the image run as the satellite beside a unit, each at its address on a network of their own, adopted by the code in its log, handing out a voucher over HTTP and over HTTPS, and passing the unit's own pages on to nobody. Not run on a DSM.
+**Proven** on every push, as `scripts/prove-proxy.sh satellite`: the image run as the satellite beside a unit, each at its address on a network of their own, adopted by the code in its log, handing out a voucher over HTTP and over HTTPS, and passing the unit's own pages on to nobody, under the rule of an old kernel that no account but root takes a port below 1024. Not run on a DSM.
 
 ## Going live
 
