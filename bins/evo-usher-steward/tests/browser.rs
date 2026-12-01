@@ -8863,3 +8863,228 @@ fn a_voucher_that_was_handed_out_is_printed_again_from_the_list() {
     assert_eq!(sorted(&mut browser), listed(&["Revoke"]));
     assert_eq!(steward.stop(), Some(0));
 }
+
+/// A satellite's screen stands whole on a panel that lies down, as a
+/// kiosk's does, and on one that stands: nothing it shows is under the
+/// screen's edge or beside it. The sizes are those such panels have,
+/// from a seven-inch panel to a small one of 800 by 480; the screen
+/// wears a logo as tall as it is wide, and gives three voucher types.
+#[test]
+fn a_satellites_screen_is_whole_on_a_panel_that_lies_down() {
+    use base64::Engine as _;
+    const PANELS: [(u32, u32); 7] = [
+        (1280, 720),
+        (1280, 800),
+        (1024, 600),
+        (800, 480),
+        // Lower than any view is laid out for: it is drawn smaller.
+        (640, 360),
+        (720, 1280),
+        (400, 800),
+    ];
+    let Some(mut browser) = Browser::open() else {
+        return;
+    };
+    browser.size(1280, 720);
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let simulated = runtime.block_on(Simulated::start());
+    let dir = short_dir();
+    let steward = Steward::start(dir.path());
+    let anna = signed_in_already(&mut browser, &steward);
+    let ask = |shelf: &str, request: &str, payload: Value| {
+        let (status, said) = steward.ask_status(&anna, shelf, request, payload);
+        assert_eq!(status, 200, "{shelf} {request}: {said}");
+        said
+    };
+    for kind in [
+        json!({ "name": "Day guest", "minutes": 1440, "guests": 1 }),
+        json!({ "name": "Week", "minutes": 10080, "guests": 2 }),
+        json!({ "name": "Month", "minutes": 43200, "guests": 4 }),
+    ] {
+        ask("issue.counter", "put_type", kind);
+    }
+    let presented = ask(
+        "access.controller",
+        "probe",
+        json!({ "base": simulated.base() }),
+    );
+    ask(
+        "access.controller",
+        "set",
+        json!({
+            "base": simulated.base(), "key": simulated.key(),
+            "fingerprint": presented["fingerprint"],
+        }),
+    );
+    let networks = ask("networks.directory", "networks", json!({}));
+    let guests = networks["sites"][0]["networks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|network| network["name"] == "Guests")
+        .expect("the simulated controller has a Guests network")["id"]
+        .clone();
+    ask(
+        "networks.directory",
+        "choose",
+        json!({ "site": simulated.site(), "network": guests }),
+    );
+    ask(
+        "site.settings",
+        "put_logo",
+        json!({
+            "png_b64": base64::engine::general_purpose::STANDARD
+                .encode(evo_usher_site::png::sample(200, 200, [20, 90, 160, 255])),
+        }),
+    );
+
+    // How far what the screen shows reaches under the panel's lower
+    // edge and beside its right one, in pixels: nothing, where it is
+    // whole.
+    let whole = r###"
+        const page = document.documentElement;
+        const boxes = [...document.querySelectorAll("#screen *")]
+          .map((part) => part.getBoundingClientRect())
+          .filter((box) => box.width > 0 && box.height > 0);
+        return [
+          Math.max(0, Math.ceil(Math.max(page.scrollHeight, ...boxes.map((box) => box.bottom)) - innerHeight)),
+          Math.max(0, Math.ceil(Math.max(page.scrollWidth, ...boxes.map((box) => box.right)) - innerWidth)),
+          // By how much the view is drawn smaller: 1 where it is not.
+          Number(document.getElementById("screen").style.getPropertyValue("--fit") || "1"),
+        ];
+    "###;
+    let mut not_whole: Vec<String> = Vec::new();
+    // The views that are drawn smaller, and on which panel.
+    let mut smaller: Vec<(String, u32, u32, f64)> = Vec::new();
+    let mut on_every_panel = |browser: &mut Browser, shows: &str| {
+        for (wide, high) in PANELS {
+            browser.size(wide, high);
+            browser.wait(
+                "the panel's size",
+                &format!("innerWidth === {wide} && innerHeight === {high}"),
+            );
+            // The page lays itself out for the panel when it is told
+            // of its size: it is told here, and has done so before
+            // it is looked at.
+            browser.act(r###"dispatchEvent(new Event("resize"));"###);
+            let mut over = browser.look(whole);
+            for _ in 0..40 {
+                if (&over[0], &over[1]) == (&json!(0), &json!(0)) {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(25));
+                over = browser.look(whole);
+            }
+            if (&over[0], &over[1]) != (&json!(0), &json!(0)) {
+                not_whole.push(format!(
+                    "{shows} at {wide} by {high}: {} under, {} beside",
+                    over[0], over[1]
+                ));
+            }
+            let drawn = over[2].as_f64().unwrap();
+            if drawn < 1.0 {
+                smaller.push((shows.to_string(), wide, high, drawn));
+            }
+            // For the eye: the view as the panel has it.
+            if let Some(to) =
+                picture_of(Some(&format!("panel-{shows}-{wide}x{high}")))
+            {
+                browser.picture(&to);
+            }
+        }
+    };
+
+    // A screen that waits to be adopted, with its code.
+    let screen = format!("{}/satellite/", steward.address());
+    browser.go(&screen);
+    let code = browser
+        .wait(
+            "the code",
+            r###"/^\d{6}$/.test(document.getElementById("satellite-code")?.textContent ?? "") && document.getElementById("satellite-code").textContent"###,
+        )
+        .as_str()
+        .unwrap()
+        .to_string();
+    on_every_panel(&mut browser, "code");
+
+    // Adopted, unlocked: the logo and the one button; then a voucher.
+    let (status, said) = steward.usher(
+        "POST",
+        "adopt_satellite",
+        Some(json!({ "code": code, "name": "Lobby" })),
+        &anna,
+    );
+    assert_eq!(status, 200, "{said}");
+    let id = said["adopted"]["id"].as_str().unwrap().to_string();
+    browser.wait(
+        "the button under the logo",
+        r###"document.getElementById("satellite-press") !== null && document.querySelector("#satellite-logo img")?.naturalWidth === 200"###,
+    );
+    on_every_panel(&mut browser, "button");
+    browser.act(r###"document.getElementById("satellite-press").click();"###);
+    browser.wait(
+        "a voucher",
+        r###"document.getElementById("satellite-voucher") !== null && document.querySelector("#satellite-voucher .usher-qr") !== null"###,
+    );
+    on_every_panel(&mut browser, "voucher");
+    browser.act(r###"document.getElementById("satellite-done").click();"###);
+    browser.wait(
+        "the button again",
+        r###"document.getElementById("satellite-press") !== null"###,
+    );
+
+    // Protected, with three types of its own: a button for each, then
+    // the keypad its PIN is typed on.
+    let asked = r###"performance.getEntriesByType("resource").filter((one) => one.name.endsWith("/usher/v1/satellite")).length"###;
+    let (status, said) = steward.usher(
+        "POST",
+        "set_satellite",
+        Some(json!({
+            "id": id, "mode": "protected", "pin": "480273",
+            "types": ["Day guest", "Week", "Month"],
+        })),
+        &anna,
+    );
+    assert_eq!(status, 200, "{said}");
+    let before = browser.look(&format!("return {asked};"));
+    browser
+        .act(r###"document.dispatchEvent(new Event("visibilitychange"));"###);
+    browser.wait("the screen asked again", &format!("{asked} > {before}"));
+    browser.wait(
+        "a button for each type",
+        r###"document.querySelectorAll(".satellite-type").length === 3"###,
+    );
+    on_every_panel(&mut browser, "types");
+    browser.act(
+        r###"document.querySelector('.satellite-type[data-type="Week"]').click();"###,
+    );
+    browser.wait(
+        "the keypad",
+        r###"document.getElementById("satellite-pin") !== null"###,
+    );
+    on_every_panel(&mut browser, "keypad");
+
+    assert!(
+        not_whole.is_empty(),
+        "not whole on the panel:\n{}",
+        not_whole.join("\n")
+    );
+    // A panel of a kiosk's usual sizes has every view at its full
+    // size. Only the lowest one, which no view is laid out for, and a
+    // telephone held upright have views drawn smaller, and they have
+    // them whole all the same.
+    assert!(
+        smaller.iter().all(|(_, wide, high, _)| {
+            [(640, 360), (400, 800)].contains(&(*wide, *high))
+        }),
+        "drawn smaller: {smaller:?}"
+    );
+    assert!(
+        smaller.iter().any(|(shows, _, _, _)| shows == "voucher"),
+        "the lowest panel has its voucher at full size: {smaller:?}"
+    );
+    assert_eq!(steward.stop(), Some(0));
+}

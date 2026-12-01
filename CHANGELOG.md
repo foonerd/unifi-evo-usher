@@ -2,6 +2,13 @@
 
 All notable changes to unifi-evo-usher are recorded here. The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.3.31] - 2026-12-01
+
+- A satellite's screen is whole on a panel that lies down, as a kiosk's does. A voucher was higher than a panel of 1280 by 720: its symbol was cut off at the top and the page was scrolled. On such a panel the symbol a phone joins by stands at the left, and at its right the logo, the network's name, the code and what is done with the voucher; the keypad has its keys at the right and what is said of the PIN at the left; the voucher types stand side by side, as many in a row as there is room for. The measures of every view follow the panel's height as well as its width, down to a panel of 800 by 480
+- A view that is still higher than its panel, for a long text, many voucher types or a panel lower than any it is laid out for, is drawn smaller by as much as it takes: nothing is under the panel's edge, and nothing is scrolled to
+- The code of a voucher is one line on every panel; broken in two it read as two codes
+- Proven on every push, in every view of the screen, on panels of 1280 by 720, 1280 by 800, 1024 by 600, 800 by 480 and 640 by 360 lying down, and of 720 by 1280 and 400 by 800 standing
+
 ## [0.3.30] - 2026-11-30
 
 - A satellite as a service takes ports 80 and 443 on every kernel. `packaging/docker/satellite.yaml` asked the kernel to let the image's account take them, a setting a kernel older than 4.11 does not have, a Synology's DSM 7.4 among them, where the satellite did not start. It runs as root with the one capability to take those ports and no other, on a root it cannot write to, and keeps its secret and its certificate in a volume of its own at `/var/lib/satellite`. A satellite set up from the file of 0.3.29 is set up anew from this one and adopted again

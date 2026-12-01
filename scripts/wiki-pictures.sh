@@ -81,6 +81,8 @@ face-printers-who.png:printers-who.png
 face-counter-print.png:counter-print.png
 face-satellite-print.png:satellite-print.png
 face-satellite-printed.png:satellite-printed.png
+face-panel-voucher-1280x720.png:satellite-panel-voucher.png
+face-panel-keypad-1280x720.png:satellite-panel-keypad.png
 "
 for pair in $pictures; do
   from=${pair%%:*}

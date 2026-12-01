@@ -59,6 +59,9 @@ const WAITING_MS = 5000;
 /** How long a voucher stays on the screen with nobody touching it. */
 export const SHOWN_MS = 60000;
 
+/** How much smaller a view is drawn at most to stand whole on a panel. */
+const LEAST_FIT = 0.5;
+
 /**
  * How long before its session ends a satellite exchanges its secret for
  * another: half an hour, and up to half an hour more, so that a thousand
@@ -251,6 +254,37 @@ async function start() {
   /** Whether a voucher is on the screen, or being asked for. */
   let busy = false;
 
+  /** The bar across the top, which what the screen shows stands under. */
+  const masthead = /** @type {HTMLElement | null} */ (document.querySelector(".masthead"));
+
+  /**
+   * Keep what the screen shows within the panel. The stylesheet lays a
+   * view out for the panel's shape; where a view is still higher than
+   * the room under the bar, for a long text, many voucher types or a
+   * small panel, its parts are drawn smaller by as much as it takes,
+   * so that nothing is under the panel's edge and nothing is scrolled
+   * to.
+   */
+  const fit = () => {
+    let drawn = 1;
+    screen.style.setProperty("--fit", "1");
+    const page = document.documentElement;
+    const room = innerHeight - (masthead?.offsetHeight ?? 0);
+    // What is between the parts and around them stays as it is, and a
+    // text drawn smaller breaks its lines elsewhere: so it is tried,
+    // and tried again a little smaller, until the page is no higher
+    // than the panel.
+    for (let turn = 0; turn < 8 && drawn > LEAST_FIT; turn += 1) {
+      const over = page.scrollHeight - innerHeight;
+      if (over <= 0 || room <= 0) break;
+      drawn = Math.max(LEAST_FIT, Math.floor(drawn * (room / (room + over)) * 985) / 1000);
+      screen.style.setProperty("--fit", String(drawn));
+    }
+  };
+  /** A part that changes its size, as a logo does once it is fetched, is fitted again. */
+  const watched = new ResizeObserver(() => fit());
+  addEventListener("resize", () => fit());
+
   /**
    * Draw what the screen shows, under its logo.
    *
@@ -260,6 +294,9 @@ async function start() {
   const draw = (shows, ...within) => {
     screen.dataset.shows = shows;
     screen.replaceChildren(logoPlace, ...within.filter((part) => part !== null));
+    watched.disconnect();
+    for (const part of screen.children) watched.observe(part);
+    fit();
   };
 
   /**
@@ -607,16 +644,22 @@ async function start() {
         { class: "satellite-voucher", id: "satellite-voucher" },
         el("h1", { class: "satellite-title" }, say("counter.wifi", { network })),
         got?.join ? symbol(got.join, say("counter.symbol", { network })) : null,
-        got?.join
-          ? el("p", {}, say("counter.guest_scan"))
-          : el("p", {}, say("counter.guest_join")),
-        el("p", { class: "usher-voucher" }, written(got?.voucher?.code)),
-        el("p", { class: "usher-hint" }, gives(got?.type)),
-        demoVoucher(),
-        el("p", { class: "satellite-detail" }, say("satellite.goes_away")),
-        paper,
-        more,
-        el("div", { class: "satellite-does" }, printers.length === 0 ? null : print, done),
+        // What is read and pressed, apart from the symbol: on a panel
+        // that lies down it stands beside the symbol, not under it.
+        el(
+          "div",
+          { class: "satellite-read" },
+          got?.join
+            ? el("p", {}, say("counter.guest_scan"))
+            : el("p", {}, say("counter.guest_join")),
+          el("p", { class: "usher-voucher" }, written(got?.voucher?.code)),
+          el("p", { class: "usher-hint" }, gives(got?.type)),
+          demoVoucher(),
+          el("p", { class: "satellite-detail" }, say("satellite.goes_away")),
+          paper,
+          more,
+          el("div", { class: "satellite-does" }, printers.length === 0 ? null : print, done),
+        ),
       ),
     );
     done.focus();
