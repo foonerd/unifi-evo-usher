@@ -15,7 +15,7 @@ One file tells both what they are to do, `/etc/evo-usher/station.env`, and one c
 - The unit, reached from the machine over HTTPS.
 - From the unit, once, its own authority, where the machine runs the satellite as a service (the usual way, below).
 
-**Tried on a machine:** a Raspberry Pi 5 with the Raspberry Pi Touch Display 2 (7 inch, 720 by 1280, turned by 90) on Raspberry Pi OS of Debian 13, with cage 0.3.1 and Chromium 156 from the system's own sources. Other machines, panels and turns are written from the same rules and are not yet tried.
+**Tried on a machine:** a Raspberry Pi 5 with the Raspberry Pi Touch Display 2 (7 inch, 720 by 1280, turned by 90) on Raspberry Pi OS of Debian 13, with cage 0.3.1 and Chromium 156 from the system's own sources: version 0.3.32, installed by its installer from the release. Other machines, panels and turns are written from the same rules and are not yet tried.
 
 ## Installing, and bringing to a newer version
 
@@ -106,7 +106,7 @@ The status page has a touch check: a touch on it shows a crosshair and where the
 
 The status page says what stands between the screen and its page: the address waited for, why it is not reached, the machine's own name and addresses, and for how long. It speaks the usher's eleven languages, in the language of the machine.
 
-What the keeper says is in the log: `journalctl -u evo-usher-screen`. The satellite's own is in `journalctl -u evo-usher-satellite`, the code it is adopted by among it.
+What the keeper says is in the log under its name: `journalctl -t evo-usher-screen` (the screen runs in a session of its account's, so the log has it by that name and not by the service's). The satellite's own is in `journalctl -u evo-usher-satellite`, the code it is adopted by among it.
 
 ## What runs as what
 
@@ -126,5 +126,5 @@ The two services are stopped and no longer started with the machine, and the log
 ## Proven, and not
 
 - **Proven on every push:** the keeper's rules, with a browser that is none; the keeper with Chrome on its pipe, from before the page's machine listens until the browser is gone; the satellite as a service, adopted and handing out a voucher (`scripts/prove-proxy.sh satellite`).
-- **Tried by hand** on the machine named at the top, with the compositor and the browser started by hand as the keeper starts them: the turn, the touch under the finger at the four corners, the page of a unit adopted and handing out a voucher.
-- **Not yet tried on a machine:** the two services as the package brings them, from a start of the machine, and the installer: this version is the first that carries them. Turns other than 90, and panels other than the one named.
+- **Tried on the machine named at the top**, with version 0.3.32 from its release: the installer; the screen's service from a start of the machine, which waited while the machine had no network yet and then showed the page; the turn by 90; the touch under the finger; the screen adopted on a unit and handing out a voucher, where the screen opens the unit's own page.
+- **Not yet tried on a machine with a panel:** the machine running the satellite as a service beside its screen, which is proven on every push without a screen. Turns other than 90, and panels other than the one named.
