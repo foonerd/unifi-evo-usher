@@ -1,0 +1,14 @@
+{
+  "starting": "Starting",
+  "waiting": "Waiting for the usher",
+  "not_set": "This screen has not been told its page",
+  "why.no_network": "This screen has no network",
+  "why.name_not_found": "The usher's name is not known here",
+  "why.refused": "Nothing answers at that address",
+  "why.no_answer": "No answer",
+  "why.no_route": "There is no way to the usher from here",
+  "why.not_loaded": "The page did not load",
+  "why.answered": "The usher's server answered {status}",
+  "waited": "waiting {time}",
+  "touch": "Touch at {x}, {y}"
+}

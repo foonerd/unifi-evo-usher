@@ -1,0 +1,24 @@
+#!/bin/sh
+# After the files are in place: the account a satellite's screen runs
+# as, and the two services known to the machine. Neither is started
+# here: a machine is made a satellite by its settings, and by whoever
+# starts the services then. A newer package starts again what was
+# running, as the new program.
+set -e
+
+case "$1" in
+  configure)
+    if command -v systemd-sysusers > /dev/null 2>&1; then
+      systemd-sysusers evo-usher-station.conf
+    elif ! getent passwd evo-screen > /dev/null; then
+      adduser --system --group --no-create-home \
+        --home /var/lib/evo-usher-screen --gecos "evo usher screen" evo-screen
+    fi
+    if [ -d /run/systemd/system ]; then
+      systemctl daemon-reload
+      if [ -n "$2" ]; then
+        systemctl try-restart evo-usher-satellite.service evo-usher-screen.service || true
+      fi
+    fi
+    ;;
+esac

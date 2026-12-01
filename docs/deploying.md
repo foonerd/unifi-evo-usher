@@ -419,6 +419,10 @@ A machine cannot reach a container on its own macvlan: the satellite and the uni
 
 **Proven** on every push, as `scripts/prove-proxy.sh satellite`: the image run as the satellite beside a unit, each at its address on a network of their own, adopted by the code in its log, handing out a voucher over HTTP and over HTTPS, and passing the unit's own pages on to nobody, under the rule of an old kernel that no account but root takes a port below 1024. Not run on a DSM.
 
+### A satellite on a machine of its own
+
+A small computer with a touch panel that is a satellite and nothing else, at a door or on a counter: it starts into the satellite's screen, turned as its panel is mounted, and comes back to it by itself after a start, after the usher or the network was away, and after its browser failed. One command makes a machine that, from a release, and run again brings it to the latest one with what it was told kept. [`docs/satellite-machine.md`](satellite-machine.md) has it all.
+
 ## Going live
 
 For the day a site starts to depend on a unit: the check that says the unit is ready, the copy that is kept of it, a newer version and the way back, and what is watched afterwards.

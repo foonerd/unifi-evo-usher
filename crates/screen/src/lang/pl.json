@@ -1,0 +1,14 @@
+{
+  "starting": "Uruchamianie",
+  "waiting": "Oczekiwanie na Ushera",
+  "not_set": "Temu ekranowi nie wskazano jego strony",
+  "why.no_network": "Ten ekran nie ma sieci",
+  "why.name_not_found": "Nazwa Ushera nie jest tu znana",
+  "why.refused": "Pod tym adresem nic nie odpowiada",
+  "why.no_answer": "Brak odpowiedzi",
+  "why.no_route": "Stąd nie ma drogi do Ushera",
+  "why.not_loaded": "Strona się nie załadowała",
+  "why.answered": "Serwer Ushera odpowiedział {status}",
+  "waited": "czeka już {time}",
+  "touch": "Dotyk w punkcie {x}, {y}"
+}

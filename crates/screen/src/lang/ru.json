@@ -1,0 +1,14 @@
+{
+  "starting": "Запуск",
+  "waiting": "Ожидание Usher",
+  "not_set": "Этому экрану не указана его страница",
+  "why.no_network": "У этого экрана нет сети",
+  "why.name_not_found": "Имя Usher здесь неизвестно",
+  "why.refused": "По этому адресу никто не отвечает",
+  "why.no_answer": "Нет ответа",
+  "why.no_route": "Отсюда нет пути к Usher",
+  "why.not_loaded": "Страница не загрузилась",
+  "why.answered": "Сервер Usher ответил {status}",
+  "waited": "ждёт уже {time}",
+  "touch": "Касание в точке {x}, {y}"
+}

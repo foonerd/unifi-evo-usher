@@ -140,9 +140,14 @@ pack_rpm() {
   # it was changed.
   {
     echo "%defattr(-,root,root,-)"
-    if [[ -d "$top/tree/etc/evo" ]]; then
-      (cd "$top/tree" && find etc/evo -type d | LC_ALL=C sort | sed 's|.*|%dir "/&"|')
-      (cd "$top/tree" && find etc/evo -type f | LC_ALL=C sort | sed 's|.*|%config(noreplace) "/&"|')
+    for kept in etc/evo etc/evo-usher; do
+      if [[ -d "$top/tree/$kept" ]]; then
+        (cd "$top/tree" && find "$kept" -type d | LC_ALL=C sort | sed 's|.*|%dir "/&"|')
+        (cd "$top/tree" && find "$kept" -type f | LC_ALL=C sort | sed 's|.*|%config(noreplace) "/&"|')
+      fi
+    done
+    if [[ -f "$top/tree/etc/pam.d/evo-usher-screen" ]]; then
+      echo '%config(noreplace) "/etc/pam.d/evo-usher-screen"'
     fi
   } > "$top/config.list"
   find "$top/tree" -exec touch -h -d "@$epoch" {} +
@@ -231,18 +236,48 @@ for arch in $arches; do
       install -D -m 644 "$NOTICES" "$root/usr/share/doc/$program/THIRD-PARTY-NOTICES.txt"
       if [[ "$program" == evo-usher-station ]]; then
         install -D -m 644 "$FONT_LICENCE" "$root/usr/share/doc/$program/OFL-Inter.txt"
+        # The station on a machine that is a satellite: the satellite as
+        # a service, its screen, the account the screen runs as, and
+        # what both are told.
+        install -D -m 644 packaging/systemd/evo-usher-screen.service "$root/usr/lib/systemd/system/evo-usher-screen.service"
+        install -D -m 644 packaging/systemd/evo-usher-satellite.service "$root/usr/lib/systemd/system/evo-usher-satellite.service"
+        install -D -m 644 packaging/sysusers.d/evo-usher-station.conf "$root/usr/lib/sysusers.d/evo-usher-station.conf"
+        install -D -m 644 packaging/pam.d/evo-usher-screen "$root/etc/pam.d/evo-usher-screen"
+        install -D -m 644 packaging/etc/station.env "$root/etc/evo-usher/station.env"
+        install -m 755 packaging/deb/station/postinst packaging/deb/station/prerm packaging/deb/station/postrm "$root/DEBIAN/"
+        # The administrator's to change, and kept when a newer package
+        # comes.
+        printf '%s\n' /etc/evo-usher/station.env /etc/pam.d/evo-usher-screen > "$root/DEBIAN/conffiles"
+        {
+          control "$program" "$arch"
+          echo " One static program, installed as /opt/evo/bin/$program: it knows the"
+          echo " label printers, and makes a machine a satellite of the usher, with the"
+          echo " satellite as a service (evo-usher-satellite.service) and its screen"
+          echo " (evo-usher-screen.service), told by /etc/evo-usher/station.env. Neither"
+          echo " service is started by the package."
+          # The screen's account is made with one of the two.
+          echo "Depends: systemd | adduser"
+          # What a satellite's screen needs beside it.
+          echo "Suggests: cage, chromium, wlr-randr"
+        } > "$root/DEBIAN/control"
+      else
+        {
+          control "$program" "$arch"
+          echo " One static program, installed as /opt/evo/bin/$program. It depends on"
+          echo " no other package."
+        } > "$root/DEBIAN/control"
       fi
-      {
-        control "$program" "$arch"
-        echo " One static program, installed as /opt/evo/bin/$program. It depends on"
-        echo " no other package."
-      } > "$root/DEBIAN/control"
     fi
     pack_deb "$root" "dist/${program}_${version}_${arch}.deb"
     case "$program" in
       "$SERVICE")        pack_rpm "$root" "$program" "$arch" packaging/rpm/evo-usher-steward.spec ;;
-      evo-usher-station) pack_rpm "$root" "$program" "$arch" packaging/rpm/program.spec "usher_name $program" "usher_licence MIT AND OFL-1.1" ;;
+      evo-usher-station) pack_rpm "$root" "$program" "$arch" packaging/rpm/evo-usher-station.spec ;;
       *)                 pack_rpm "$root" "$program" "$arch" packaging/rpm/program.spec "usher_name $program" "usher_licence MIT" ;;
     esac
   done
 done
+
+# The installer and upgrader of a satellite's machine, as a release
+# carries it: it is in the release's sums like every other file.
+install -m 755 scripts/satellite.sh dist/evo-usher-satellite.sh
+echo "[OK] dist/evo-usher-satellite.sh: $(stat -c %s dist/evo-usher-satellite.sh) bytes"

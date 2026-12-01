@@ -5,6 +5,7 @@ members = [
     "crates/printer",
     "crates/render",
     "crates/satellite",
+    "crates/screen",
     "crates/why",
     "bins/evo-usher-core",
     "bins/evo-usher-station",
@@ -17,7 +18,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.3.31"
+version = "0.3.32"
 edition = "2021"
 license = "MIT"
 publish = false

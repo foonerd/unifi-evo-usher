@@ -1,0 +1,14 @@
+{
+  "starting": "Démarrage",
+  "waiting": "En attente d'Usher",
+  "not_set": "Aucune page n'a été indiquée à cet écran",
+  "why.no_network": "Cet écran n'a pas de réseau",
+  "why.name_not_found": "Le nom d'Usher n'est pas connu ici",
+  "why.refused": "Rien ne répond à cette adresse",
+  "why.no_answer": "Pas de réponse",
+  "why.no_route": "D'ici, aucun chemin ne mène à Usher",
+  "why.not_loaded": "La page ne s'est pas chargée",
+  "why.answered": "Le serveur d'Usher a répondu {status}",
+  "waited": "en attente depuis {time}",
+  "touch": "Appui en {x}, {y}"
+}

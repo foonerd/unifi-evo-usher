@@ -2,6 +2,18 @@
 
 All notable changes to unifi-evo-usher are recorded here. The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.3.32] - 2026-12-01
+
+- A machine is a satellite: a small computer with a touch panel that starts into the satellite's screen. `evo-usher-station screen` keeps a Chromium as a kiosk on the satellite's page, in the compositor cage on the machine's first console (`evo-usher-screen.service`), as an account of its own. It speaks to the browser over a pipe of its own: no port is opened to it, and it is told to believe no certificate. `docs/satellite-machine.md` has it
+- The screen comes back by itself. After a start of the machine the keeper shows a page of its own, with what stands between the screen and its page, until the page's machine answers; a page whose machine stays away for fifteen seconds gives way to that page, and is loaded afresh once it is back; a browser that crashed, is gone or no longer answers is started afresh
+- The screen is turned by a setting, `STATION_SCREEN_TURN`: normal, 90, 180 or 270. The picture is turned from inside the compositor's session, and the touch panel is told of the turn before the compositor starts, so that a touch lands where the picture is. Tried on a Raspberry Pi 5 with its Touch Display 2, turned by 90
+- The machine runs the satellite itself, as a service (`evo-usher-satellite.service`), and its screen opens that: the service believes the unit by the unit's own authority and holds the satellite's secret, so the screen believes no certificate and keeps nothing. Where the unit is reached under a name with a certificate a browser believes, the screen can open the unit's page instead
+- One command installs it all and brings it to a newer version: `evo-usher-satellite.sh`, which every release carries. It fetches the station's package of the release for the machine, checks the release's signed sums and the package against them, installs the compositor and the browser beside the package, writes what it is told into `/etc/evo-usher/station.env`, and starts the services. Run again with nothing said, it brings the machine to the latest release and keeps what the machine was told
+- The station's packages carry the two services, the account the screen runs as and the file of settings; neither service is started by the package
+- A satellite's page asks the usher again within seconds once it did not answer, not after up to forty
+- The status page of a screen speaks the usher's eleven languages
+- Proven on every push: the keeper with Chrome on its pipe, from before the page's machine listens until the browser is gone; and the installer on a machine with its own system manager, amd64 and arm64, where it refuses a release that is not signed with its key, makes the machine a satellite beside a unit, and keeps what the machine was told when it is run again. The screen itself is not started there: it needs a console and a panel
+
 ## [0.3.31] - 2026-12-01
 
 - A satellite's screen is whole on a panel that lies down, as a kiosk's does. A voucher was higher than a panel of 1280 by 720: its symbol was cut off at the top and the page was scrolled. On such a panel the symbol a phone joins by stands at the left, and at its right the logo, the network's name, the code and what is done with the voucher; the keypad has its keys at the right and what is said of the PIN at the left; the voucher types stand side by side, as many in a row as there is room for. The measures of every view follow the panel's height as well as its width, down to a panel of 800 by 480

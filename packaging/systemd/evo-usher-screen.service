@@ -1,0 +1,49 @@
+# The screen of a satellite of unifi-evo-usher, on a machine that is one:
+# the compositor cage on the first console, as an account of its own,
+# showing one program, the keeper, which keeps a browser on the
+# satellite's page (`evo-usher-station screen`).
+#
+# What it is told is in /etc/evo-usher/station.env: the page, and how
+# the screen is turned. It takes the place of the login on the first
+# console. It needs cage and a Chromium on the machine, and wlr-randr
+# where the screen is turned.
+#
+# It is started again whenever it ends: the keeper ends when the browser
+# is gone or no longer answers, and a fresh screen is the cure.
+[Unit]
+Description=The screen of a satellite of unifi-evo-usher
+Documentation=https://github.com/foonerd/unifi-evo-usher/blob/main/docs/satellite-machine.md
+After=systemd-user-sessions.service plymouth-quit-wait.service getty@tty1.service dbus.socket systemd-logind.service evo-usher-satellite.service
+Wants=dbus.socket systemd-logind.service
+Conflicts=getty@tty1.service
+ConditionPathExists=/dev/tty0
+StartLimitIntervalSec=0
+
+[Service]
+User=evo-screen
+PAMName=evo-usher-screen
+EnvironmentFile=-/etc/evo-usher/station.env
+# Where the browser keeps what it keeps: the account's own folder.
+StateDirectory=evo-usher-screen
+StateDirectoryMode=0700
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=evo-usher-screen
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+# As root, this one step: the machine's devices are told how the touch
+# panel is turned. A screen comes up where it fails, and the log says
+# why a touch is not where the picture is.
+ExecStartPre=-+/opt/evo/bin/evo-usher-station screen prepare
+ExecStart=/usr/bin/cage -s -- /opt/evo/bin/evo-usher-station screen
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

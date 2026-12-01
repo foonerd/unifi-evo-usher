@@ -1,0 +1,14 @@
+{
+  "starting": "Bezig met starten",
+  "waiting": "Wachten op de Usher",
+  "not_set": "Voor dit scherm is geen pagina opgegeven",
+  "why.no_network": "Dit scherm heeft geen netwerk",
+  "why.name_not_found": "De naam van de Usher is hier niet bekend",
+  "why.refused": "Op dat adres antwoordt niets",
+  "why.no_answer": "Geen antwoord",
+  "why.no_route": "Van hieruit is er geen weg naar de Usher",
+  "why.not_loaded": "De pagina is niet geladen",
+  "why.answered": "De server van de Usher antwoordde {status}",
+  "waited": "wacht al {time}",
+  "touch": "Aanraking op {x}, {y}"
+}

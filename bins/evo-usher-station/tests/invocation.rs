@@ -269,6 +269,8 @@ fn anything_else_is_refused_on_standard_error_with_the_whole_usage() {
         &["printer", "status"][..],
         &["printer", "test", "--usb"][..],
         &["satellite", "--now"][..],
+        &["screen", "--now"][..],
+        &["screen", "prepare", "now"][..],
     ] {
         let output = run(arguments);
         assert_eq!(
@@ -285,6 +287,8 @@ fn anything_else_is_refused_on_standard_error_with_the_whole_usage() {
             format!("       {PROGRAM} printer status (--usb DEVICE | "),
             format!("       {PROGRAM} printer test (--usb DEVICE | "),
             format!("       {PROGRAM} satellite [--healthy]"),
+            format!("       {PROGRAM} screen"),
+            format!("       {PROGRAM} screen prepare"),
         ] {
             assert!(said.contains(&line), "{arguments:?} said: {said}");
         }

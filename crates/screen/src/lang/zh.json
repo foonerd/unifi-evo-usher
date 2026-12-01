@@ -1,0 +1,14 @@
+{
+  "starting": "正在启动",
+  "waiting": "正在等待 Usher",
+  "not_set": "尚未为此屏幕指定页面",
+  "why.no_network": "此屏幕没有网络",
+  "why.name_not_found": "这里找不到 Usher 的名称",
+  "why.refused": "该地址上没有任何响应",
+  "why.no_answer": "没有响应",
+  "why.no_route": "从这里没有通往 Usher 的路径",
+  "why.not_loaded": "页面未能加载",
+  "why.answered": "Usher 的服务器响应为 {status}",
+  "waited": "已等待 {time}",
+  "touch": "触摸位置：{x}, {y}"
+}

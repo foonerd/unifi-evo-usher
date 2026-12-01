@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usher</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #0a0e14;
+    color: #e8eaed;
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+    text-align: center;
+    user-select: none;
+    touch-action: none;
+  }
+  .pulse {
+    width: 2vmin;
+    height: 2vmin;
+    min-width: 12px;
+    min-height: 12px;
+    margin-bottom: 6vmin;
+    border-radius: 50%;
+    background: #5cc8ff;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: .35; }
+    50% { transform: scale(1.9); opacity: 1; }
+  }
+  h1 { margin: 0 4vw 2vmin; font-size: clamp(22px, 6vmin, 44px); font-weight: 400; }
+  #target { font-size: clamp(16px, 3.6vmin, 26px); color: #aab2bf; overflow-wrap: anywhere; }
+  #detail { min-height: 1.3em; margin: 4vmin 4vw 0; font-size: clamp(14px, 3vmin, 22px); color: #8b95a3; overflow-wrap: anywhere; }
+  #wrong { margin: 3vmin 4vw 0; padding: 0; list-style: none; font: clamp(12px, 2.4vmin, 17px) ui-monospace, monospace; color: #ffb454; overflow-wrap: anywhere; }
+  footer {
+    position: fixed;
+    right: 0;
+    bottom: 4vmin;
+    left: 0;
+    font-size: clamp(12px, 2.4vmin, 17px);
+    color: #5c6470;
+  }
+
+  /* The touch check: it comes with a touch, and goes when the panel is
+     left alone. */
+  #reading {
+    position: fixed;
+    top: 4vmin;
+    right: 0;
+    left: 0;
+    font-size: clamp(16px, 3.6vmin, 26px);
+    color: #5cc8ff;
+  }
+  .line { position: fixed; background: #5cc8ff; }
+  .line.across { right: 0; left: 0; height: 1px; }
+  .line.down { top: 0; bottom: 0; width: 1px; }
+  .spot {
+    position: fixed;
+    width: 28px;
+    height: 28px;
+    margin: -15px 0 0 -15px;
+    border: 1px solid #5cc8ff;
+    border-radius: 50%;
+  }
+  .mark { position: fixed; width: 0; height: 0; }
+  .mark::before, .mark::after { content: ""; position: absolute; background: #e8eaed; }
+  .mark::before { top: -1px; left: -20px; width: 40px; height: 2px; }
+  .mark::after { top: -20px; left: -1px; width: 2px; height: 40px; }
+  .mark span { position: absolute; font-size: 15px; color: #aab2bf; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="pulse"></div>
+<h1 id="headline"></h1>
+<div id="target"></div>
+<div id="detail"></div>
+<ul id="wrong"></ul>
+<footer id="footer"></footer>
+
+<div id="check" hidden>
+  <div id="reading"></div>
+  <div class="line across" id="across"></div>
+  <div class="line down" id="down"></div>
+  <div class="spot" id="spot"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // The words of this page in every language the usher speaks, by the
+  // language's code. The keeper writes them in here.
+  var WORDS = /*WORDS*/{};
+
+  // The first of the browser's languages that the page has words in,
+  // and English otherwise.
+  var words = WORDS.en || {};
+  (navigator.languages || [navigator.language || "en"]).some(function (tag) {
+    var code = String(tag).toLowerCase().split("-")[0];
+    if (WORDS[code]) {
+      words = WORDS[code];
+      document.documentElement.lang = code;
+      return true;
+    }
+    return false;
+  });
+
+  function say(key, values) {
+    var text = words[key] || (WORDS.en || {})[key] || key;
+    Object.keys(values || {}).forEach(function (name) {
+      text = text.replace("{" + name + "}", values[name]);
+    });
+    return text;
+  }
+
+  var shownAt = Date.now();
+  var status = null;
+
+  function element(id) {
+    return document.getElementById(id);
+  }
+
+  function show(id, value) {
+    element(id).textContent = value || "";
+  }
+
+  function waited() {
+    var seconds = Math.floor((Date.now() - shownAt) / 1000);
+    return seconds < 60 ? seconds + " s" : Math.floor(seconds / 60) + " min " + (seconds % 60) + " s";
+  }
+
+  function render() {
+    if (!status) {
+      show("headline", say("starting"));
+      return;
+    }
+    var unset = status.why === "not_set";
+    show("headline", unset ? say("not_set") : say("waiting"));
+    show("target", unset ? "STATION_SCREEN_URL" : status.target);
+    show("detail", unset ? "" : say("why." + status.why, { status: status.detail }));
+    var wrong = element("wrong");
+    wrong.textContent = "";
+    (status.wrong || []).forEach(function (line) {
+      var item = document.createElement("li");
+      item.textContent = line;
+      wrong.appendChild(item);
+    });
+    // What the browser itself said of a page that did not load.
+    if (status.why === "not_loaded" && status.detail) {
+      var said = document.createElement("li");
+      said.textContent = status.detail;
+      wrong.appendChild(said);
+    }
+    show("footer", [status.name, status.addresses, say("waited", { time: waited() })].filter(Boolean).join("  \u00b7  "));
+  }
+
+  // Called by the keeper with what stands between the screen and its
+  // page.
+  window.setStatus = function (next) {
+    status = next;
+    render();
+    return true;
+  };
+
+  render();
+  setInterval(render, 1000);
+
+  // The touch check. A touch on this page shows a crosshair and where
+  // the panel felt the touch, and a mark near each corner to aim at:
+  // the crosshair is under the finger where the panel is turned as the
+  // screen is.
+  var INSET = 60;
+  var LINGER = 15000;
+  var check = element("check");
+  var marked = false;
+  var timer = null;
+
+  function addMarks() {
+    var width = window.innerWidth;
+    var height = window.innerHeight;
+    [[INSET, INSET], [width - INSET, INSET], [INSET, height - INSET], [width - INSET, height - INSET]]
+      .forEach(function (at) {
+        var mark = document.createElement("div");
+        var label = document.createElement("span");
+        mark.className = "mark";
+        mark.style.left = at[0] + "px";
+        mark.style.top = at[1] + "px";
+        label.textContent = at[0] + ", " + at[1];
+        label.style[at[0] < width / 2 ? "left" : "right"] = "28px";
+        label.style[at[1] < height / 2 ? "top" : "bottom"] = "12px";
+        mark.appendChild(label);
+        check.appendChild(mark);
+      });
+    marked = true;
+  }
+
+  function touched(event) {
+    if (event.pointerType === "mouse" && event.buttons === 0) { return; }
+    var x = Math.round(event.clientX);
+    var y = Math.round(event.clientY);
+    if (!marked) { addMarks(); }
+    element("across").style.top = y + "px";
+    element("down").style.left = x + "px";
+    element("spot").style.left = x + "px";
+    element("spot").style.top = y + "px";
+    show("reading", say("touch", { x: x, y: y }));
+    check.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(function () { check.hidden = true; }, LINGER);
+  }
+
+  document.addEventListener("pointerdown", touched);
+  document.addEventListener("pointermove", touched);
+}());
+</script>
+</body>
+</html>

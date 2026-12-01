@@ -1,0 +1,46 @@
+# A satellite of unifi-evo-usher as a service, on a machine that is a
+# satellite's screen: `evo-usher-station satellite`. It asks the unit
+# over HTTPS, believes it by the unit's own authority, is adopted once
+# by the code it shows, and holds the satellite's secret itself. The
+# screen on the machine opens it, and so needs to believe no
+# certificate and keeps nothing.
+#
+# What it is told is in /etc/evo-usher/station.env: the unit, the
+# unit's authority, and where it listens, which is this machine alone
+# unless it is said. It runs as an account the system manager makes for
+# it, with nothing of the machine in its reach but what it keeps.
+[Unit]
+Description=A satellite of unifi-evo-usher
+Documentation=https://github.com/foonerd/unifi-evo-usher/blob/main/docs/satellite-machine.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=/etc/evo-usher/station.env
+Environment=STATION_STATE=/var/lib/evo-usher-satellite
+DynamicUser=yes
+StateDirectory=evo-usher-satellite
+StateDirectoryMode=0700
+ExecStart=/opt/evo/bin/evo-usher-station satellite
+Restart=always
+RestartSec=5
+# Ports 80 and 443, where it is told to listen on them.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

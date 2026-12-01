@@ -849,9 +849,10 @@ async function start() {
         return;
       }
       // The usher does not answer: said where no voucher is shown, and
-      // asked again.
+      // asked again soon, so that the screen is back within seconds of
+      // the usher. The screens of a unit do not all ask at once.
       if (!busy) tell(say("door.silent"));
-      later(there, nextIn());
+      later(there, WAITING_MS + Math.random() * WAITING_MS);
       return;
     }
     saying = false;

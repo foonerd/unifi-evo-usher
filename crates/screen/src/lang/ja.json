@@ -1,0 +1,14 @@
+{
+  "starting": "起動しています",
+  "waiting": "Usher を待っています",
+  "not_set": "この画面には、表示するページが指定されていません",
+  "why.no_network": "この画面はネットワークにつながっていません",
+  "why.name_not_found": "ここでは Usher の名前が見つかりません",
+  "why.refused": "そのアドレスには応答するものがありません",
+  "why.no_answer": "応答がありません",
+  "why.no_route": "ここから Usher までの経路がありません",
+  "why.not_loaded": "ページを読み込めませんでした",
+  "why.answered": "Usher のサーバーが {status} を返しました",
+  "waited": "待ち時間 {time}",
+  "touch": "タッチ位置：{x}, {y}"
+}

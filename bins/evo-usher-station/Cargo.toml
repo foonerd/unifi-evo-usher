@@ -12,6 +12,7 @@ evo-usher-about = { path = "../../crates/about" }
 evo-usher-printer = { path = "../../crates/printer" }
 evo-usher-render = { path = "../../crates/render" }
 evo-usher-satellite = { path = "../../crates/satellite" }
+evo-usher-screen = { path = "../../crates/screen" }
 tokio = { version = "1", features = ["rt-multi-thread"] }
 
 [lints]

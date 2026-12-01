@@ -1,0 +1,13 @@
+#!/bin/sh
+# Before the files go: where the package is removed and not replaced by
+# a newer one, the satellite and its screen are stopped and no longer
+# started with the machine.
+set -e
+
+case "$1" in
+  remove | deconfigure)
+    if [ -d /run/systemd/system ]; then
+      systemctl disable --now evo-usher-screen.service evo-usher-satellite.service || true
+    fi
+    ;;
+esac
